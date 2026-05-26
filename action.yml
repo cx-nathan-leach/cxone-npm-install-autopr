@@ -1,0 +1,40 @@
+name: 'Checkmarx One NPM Install on Auto PR'
+description: 'Executes NPM install on the PR source branch, updates the PR with package-lock.json changes'
+author: 'Nathan Leach, OSCP, CSSLP, Staff Solutions Architect, Checkmarx'
+
+inputs:
+  node-version:
+    required: false
+    description: If provided, a version string used to specify the node version to install.  If not provided, package.json is used.
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Checkout PR branch
+      uses: actions/checkout@v4
+      with:
+        ref: ${{ github.head_ref }}
+        fetch-depth: 0
+
+    - uses: actions/setup-node@v6
+      if: ${{ inputs.node-version == '' }}
+      with:
+        node-version-file: package.json
+
+    - uses: actions/setup-node@v6
+      if: ${{ inputs.node-version != '' }}
+      with:
+        node-version: ${{ inputs.node-version }}
+    
+
+    - shell: bash
+      run: |
+        : Update after npm install
+
+        npm install
+        git commit -m "executed npm install"
+        git push
+
+
+
+      
